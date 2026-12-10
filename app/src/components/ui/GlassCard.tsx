@@ -52,30 +52,36 @@ export function GlassCard({
     transform: [{ scale: scale.value }],
   }));
 
+  const cardContent = (
+    <Animated.View
+      style={[
+        styles.container,
+        {
+          borderRadius,
+          backgroundColor: g.background,
+          borderColor: g.border,
+          borderTopColor: g.highlightBorder,
+        },
+        onPress ? animatedStyle : undefined,
+        style,
+      ]}
+    >
+      <BlurView
+        intensity={g.blurIntensity}
+        tint={g.blurTint}
+        style={[StyleSheet.absoluteFill, { borderRadius }]}
+      />
+      <Animated.View style={[styles.content, noPadding && { padding: 0 }]}>
+        {children}
+      </Animated.View>
+    </Animated.View>
+  );
+
+  if (!onPress) return cardContent;
+
   return (
     <GestureDetector gesture={tapGesture}>
-      <Animated.View
-        style={[
-          styles.container,
-          {
-            borderRadius,
-            backgroundColor: g.background,
-            borderColor: g.border,
-            borderTopColor: g.highlightBorder,
-          },
-          animatedStyle,
-          style,
-        ]}
-      >
-        <BlurView
-          intensity={g.blurIntensity}
-          tint={g.blurTint}
-          style={[StyleSheet.absoluteFill, { borderRadius }]}
-        />
-        <Animated.View style={[styles.content, noPadding && { padding: 0 }]}>
-          {children}
-        </Animated.View>
-      </Animated.View>
+      {cardContent}
     </GestureDetector>
   );
 }

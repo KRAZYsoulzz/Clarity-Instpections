@@ -10,6 +10,7 @@ import React, { useCallback, useState } from "react";
 import {
     FlatList,
     RefreshControl,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -313,7 +314,11 @@ function NewJobForm({ onSubmit }: { onSubmit: (job: InspectionJob) => void }) {
   };
 
   return (
-    <View style={formStyles.container}>
+    <ScrollView
+      contentContainerStyle={formStyles.container}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
       <Text style={formStyles.label}>Property Address *</Text>
       <TextInput
         style={formStyles.input}
@@ -323,6 +328,7 @@ function NewJobForm({ onSubmit }: { onSubmit: (job: InspectionJob) => void }) {
         placeholderTextColor={colors.textTertiary}
       />
 
+      {/* ... other inputs ... */}
       <Text style={formStyles.label}>Claim Number</Text>
       <TextInput
         style={formStyles.input}
@@ -341,15 +347,18 @@ function NewJobForm({ onSubmit }: { onSubmit: (job: InspectionJob) => void }) {
         placeholderTextColor={colors.textTertiary}
       />
 
-      <PremiumButton
-        label="Create Inspection"
+      <TouchableOpacity
+        style={[
+          formStyles.submitButton,
+          !address.trim() && formStyles.submitButtonDisabled,
+        ]}
         onPress={handleSubmit}
-        fullWidth
-        size="lg"
+        activeOpacity={0.8}
         disabled={!address.trim()}
-        style={{ marginTop: spacing["2xl"] }}
-      />
-    </View>
+      >
+        <Text style={formStyles.submitButtonText}>Create Inspection</Text>
+      </TouchableOpacity>
+    </ScrollView>
   );
 }
 
@@ -372,6 +381,22 @@ const formStyles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     color: colors.textPrimary,
     fontSize: 16,
+  },
+  submitButton: {
+    height: 52,
+    backgroundColor: colors.accent,
+    borderRadius: radii.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: spacing["2xl"],
+  },
+  submitButtonDisabled: {
+    opacity: 0.5,
+  },
+  submitButtonText: {
+    ...typography.label,
+    fontSize: 17,
+    color: "#fff",
   },
 });
 

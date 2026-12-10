@@ -34,9 +34,9 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
-      user: null,
-      token: null,
-      isAuthenticated: false,
+      user: { id: "dev", username: "DevMode", role: "admin" },
+      token: "dev-token",
+      isAuthenticated: true,
       isLoading: false,
 
       login: (user, token) =>

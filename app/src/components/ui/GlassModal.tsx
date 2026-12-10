@@ -7,7 +7,15 @@
 
 import { BlurView } from "expo-blur";
 import React from "react";
-import { Dimensions, Modal, Pressable, StyleSheet, View } from "react-native";
+import {
+  Dimensions,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
     FadeIn,
@@ -81,8 +89,12 @@ export function GlassModal({
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
       </Animated.View>
 
-      {/* Sheet */}
-      <GestureDetector gesture={panGesture}>
+      {/* Sheet Wrapper for Keyboard Avoidance */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={styles.keyboardWrapper}
+        pointerEvents="box-none"
+      >
         <Animated.View
           entering={SlideInDown.springify().damping(20).stiffness(120)}
           exiting={SlideOutDown.duration(250)}
@@ -99,10 +111,12 @@ export function GlassModal({
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Drag handle */}
-          <View style={styles.handleContainer}>
-            <View style={styles.handle} />
-          </View>
+          {/* Drag handle — only this area triggers swipe-to-dismiss */}
+          <GestureDetector gesture={panGesture}>
+            <View style={styles.handleContainer}>
+              <View style={styles.handle} />
+            </View>
+          </GestureDetector>
 
           {/* Title */}
           {title && <Animated.Text style={styles.title}>{title}</Animated.Text>}
@@ -110,7 +124,7 @@ export function GlassModal({
           {/* Content */}
           <View style={styles.content}>{children}</View>
         </Animated.View>
-      </GestureDetector>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -121,10 +135,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.60)",
   },
   sheet: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
+    width: "100%",
     maxHeight: SCREEN_HEIGHT * 0.9,
     backgroundColor: glass.elevated.background,
     borderTopLeftRadius: radii.xl,
@@ -134,6 +145,10 @@ const styles = StyleSheet.create({
     borderColor: glass.elevated.border,
     borderTopColor: glass.elevated.highlightBorder,
     overflow: "hidden",
+  },
+  keyboardWrapper: {
+    flex: 1,
+    justifyContent: "flex-end",
   },
   fullScreen: {
     maxHeight: SCREEN_HEIGHT * 0.95,
@@ -160,7 +175,6 @@ const styles = StyleSheet.create({
     letterSpacing: -0.41,
   },
   content: {
-    flex: 1,
     paddingHorizontal: 16,
   },
 });

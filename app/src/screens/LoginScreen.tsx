@@ -3,10 +3,12 @@
  */
 
 import { Ionicons } from "@expo/vector-icons";
+import bcrypt from "bcryptjs";
 import React, { useState } from "react";
 import {
     KeyboardAvoidingView,
     Platform,
+    ScrollView,
     StyleSheet,
     Text,
     TextInput,
@@ -17,10 +19,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { GlassCard } from "../components/ui/GlassCard";
 import { PremiumButton } from "../components/ui/PremiumButton";
+import { supabase } from "../services/supabase";
 import { useAuthStore } from "../stores/useAuthStore";
 import { colors, radii, spacing, typography } from "../theme";
-
-const API_BASE = "https://your-api.railway.app"; // TODO: config
 
 export default function LoginScreen() {
   const [username, setUsername] = useState("");
@@ -38,26 +39,36 @@ export default function LoginScreen() {
     setError("");
 
     try {
-      const res = await fetch(`${API_BASE}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: username.trim(), password }),
-      });
+      // Query users table directly from Supabase (case-insensitive)
+      const { data: user, error: dbError } = await supabase
+        .from("users")
+        .select("*")
+        .ilike("username", username.trim())
+        .maybeSingle();
 
-      const data = await res.json();
+      if (dbError || !user) {
+        if (dbError) console.log("Login error:", dbError);
+        setError("User not found");
+        return;
+      }
 
-      if (!res.ok) {
-        setError(data.error || "Invalid credentials");
+      // Compare password (bcrypt hash or legacy plaintext)
+      const valid = user.password.startsWith("$2")
+        ? await bcrypt.compare(password, user.password)
+        : user.password === password;
+
+      if (!valid) {
+        setError("Invalid password");
         return;
       }
 
       login(
         {
-          id: data.user.id,
-          username: data.user.username,
-          role: data.user.role || "inspector",
+          id: user.id,
+          username: user.username,
+          role: user.role || "inspector",
         },
-        data.token || "session",
+        "session",
       );
     } catch (e) {
       setError("Unable to connect to server");
@@ -69,9 +80,15 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={styles.content}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
       >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
         {/* Logo */}
         <Animated.View
           entering={FadeInDown.delay(100).duration(600)}
@@ -133,6 +150,7 @@ export default function LoginScreen() {
         <Animated.View entering={FadeInDown.delay(400).duration(600)}>
           <Text style={styles.version}>Clarity Inspections v2.0</Text>
         </Animated.View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -145,6 +163,9 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: spacing["2xl"],
   },

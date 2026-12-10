@@ -14,7 +14,15 @@ import React, {
     useRef,
     useState,
 } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
 import Animated, { FadeIn, FadeInUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -227,7 +235,17 @@ export default function InspectionScreen({ navigation, route }: Props) {
   }
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
+      {/* ─── Camera (Background) ─── */}
+      <View style={StyleSheet.absoluteFill}>
+        <CameraEngine ref={cameraRef} />
+      </View>
+
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={[styles.uiOverlay, { paddingTop: insets.top }]}
+        pointerEvents="box-none"
+      >
       {/* ─── Top Dashboard ─── */}
       <Animated.View entering={FadeIn.duration(300)} style={styles.dashboard}>
         <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={hitSlop}>
@@ -270,20 +288,22 @@ export default function InspectionScreen({ navigation, route }: Props) {
         </View>
       </Animated.View>
 
-      {/* ─── Camera ─── */}
-      <View style={styles.cameraArea}>
-        <CameraEngine ref={cameraRef} />
-      </View>
+      {/* ─── Spacer ─── */}
+      <View style={styles.spacer} />
 
       {/* ─── Data Form (if configured for this sub-zone) ─── */}
       {formConfig.length > 0 && (
-        <View style={styles.formArea}>
+        <ScrollView
+          style={styles.formArea}
+          contentContainerStyle={{ paddingBottom: spacing.lg }}
+          keyboardShouldPersistTaps="handled"
+        >
           <DataForm
             fields={formConfig}
             values={formValues}
             onChange={setFormValues}
           />
-        </View>
+        </ScrollView>
       )}
 
       {/* ─── Bottom Controls ─── */}
@@ -378,6 +398,7 @@ export default function InspectionScreen({ navigation, route }: Props) {
           setSubZoneIndex(0);
         }}
       />
+        </KeyboardAvoidingView>
     </View>
   );
 }
@@ -398,6 +419,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     zIndex: 10,
+    backgroundColor: "rgba(0,0,0,0.2)",
   },
   dashCenter: { flex: 1, alignItems: "center" },
   zoneName: { ...typography.titleSmall, color: colors.textPrimary },
@@ -418,15 +440,20 @@ const styles = StyleSheet.create({
   },
   miniStatText: { ...typography.labelSmall, color: colors.accent },
 
-  // Camera
-  cameraArea: { flex: 1 },
-  formArea: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-
+  uiOverlay: { flex: 1 },
+  spacer: { flex: 1 },
+  formArea: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    maxHeight: 220, // Don't let form crush camera
+  },
   // Bottom
   bottomBar: {
     paddingHorizontal: spacing["2xl"],
     paddingTop: spacing.lg,
-    backgroundColor: "rgba(0,0,0,0.85)",
+    // Remove background since parent is black,
+    // prevents visual glitch with KeyboardAvoidingView
+    backgroundColor: "transparent",
   },
   progressRow: {
     flexDirection: "row",

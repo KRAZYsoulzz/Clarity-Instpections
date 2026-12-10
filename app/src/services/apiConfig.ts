@@ -2,8 +2,8 @@
  * API Configuration — Server URL management
  */
 
-// Production URL — update when deploying to Railway
-export const API_BASE = "http://192.168.1.217:3000";
+// Production URL — Railway deployment
+export const API_BASE = "https://inspection-dashboard-production.up.railway.app";
 
 export const endpoints = {
   login: `${API_BASE}/api/auth/login`,

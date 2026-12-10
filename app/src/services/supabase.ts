@@ -3,23 +3,13 @@
  */
 
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
-import Constants from "expo-constants";
 
-const SUPABASE_URL =
-  Constants.expoConfig?.extra?.supabaseUrl ||
-  process.env.EXPO_PUBLIC_SUPABASE_URL ||
-  "";
+const SUPABASE_URL = "https://gsabzcwgpaalebwnbqnr.supabase.co";
 const SUPABASE_ANON_KEY =
-  Constants.expoConfig?.extra?.supabaseAnonKey ||
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
-  "";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzYWJ6Y3dncGFhbGVid25icW5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg4ODA5OTMsImV4cCI6MjA4NDQ1Njk5M30.HcbtexbpoY9Gqu10-wUX71TuIuHZrAOnFQb7dIW3onE";
 
-export let supabase: SupabaseClient | null = null;
+export const supabase: SupabaseClient = createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+);
 
-if (SUPABASE_URL && SUPABASE_ANON_KEY) {
-  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-} else {
-  console.warn(
-    "⚠ Supabase credentials not configured — running in offline mode",
-  );
-}
